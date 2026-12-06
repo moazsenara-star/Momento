@@ -1,0 +1,866 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f5fb">
+<title>افحص إيصال إنستاباي</title>
+<style>
+:root{
+  --ink:#1b1530; --muted:#615a7a; --line:#e7e2f3; --bg:#f7f5fb; --card:#ffffff;
+  --purple:#5b2e9c; --purple-soft:#efe9fa;
+  --fake:#b32020; --fake-bg:#fdeceb; --fake-line:#f3c9c6;
+  --clean:#1a6e46; --clean-bg:#e9f7ef; --clean-line:#bfe6d2;
+  --unsure:#8a5a00; --unsure-bg:#fdf4e3; --unsure-line:#f0dcae;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI","Noto Kufi Arabic","Noto Sans Arabic",sans-serif;
+  font-size:17px; line-height:1.65;
+  -webkit-text-size-adjust:100%;
+  padding:18px 16px calc(28px + env(safe-area-inset-bottom));
+}
+.wrap{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.head{display:flex;flex-direction:column;gap:6px}
+.kicker{margin:0;font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--purple);text-transform:none}
+h1{margin:0;font-size:27px;line-height:1.3;font-weight:800;letter-spacing:-.01em}
+.lede{margin:0;color:var(--muted);font-size:16px}
+
+.drop{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  background:var(--card);border:2px dashed #cfc4ea;border-radius:20px;
+  padding:30px 18px;min-height:172px;cursor:pointer;text-align:center;
+  box-shadow:0 1px 2px rgba(27,21,48,.04);
+  transition:border-color .15s,background .15s,transform .1s;
+  -webkit-tap-highlight-color:transparent;
+}
+.drop:active{transform:scale(.995)}
+.drop.is-over{border-color:var(--purple);background:var(--purple-soft)}
+.drop:focus-visible{outline:3px solid #b9a5e6;outline-offset:2px}
+.drop svg{width:42px;height:42px;color:var(--purple)}
+.drop-title{font-size:18px;font-weight:700}
+.drop-hint{font-size:14px;color:var(--muted)}
+
+.privacy{
+  margin:0;font-size:14px;color:var(--muted);
+  background:var(--purple-soft);border-radius:14px;padding:11px 14px;
+}
+
+.busy{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;font-weight:600}
+.spinner{width:18px;height:18px;border:2.5px solid #d8cef0;border-top-color:var(--purple);border-radius:50%;animation:spin .8s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.result{display:flex;flex-direction:column;gap:12px}
+.verdict{border-radius:20px;padding:20px 18px;border:1px solid;display:flex;flex-direction:column;gap:6px}
+.verdict.v-fake{background:var(--fake-bg);border-color:var(--fake-line)}
+.verdict.v-clean{background:var(--clean-bg);border-color:var(--clean-line)}
+.verdict.v-unsure{background:var(--unsure-bg);border-color:var(--unsure-line)}
+.verdict-word{font-size:40px;font-weight:800;line-height:1.1;letter-spacing:-.02em}
+.v-fake .verdict-word{color:var(--fake)}
+.v-clean .verdict-word{color:var(--clean)}
+.v-unsure .verdict-word{color:var(--unsure)}
+.verdict-line{margin:0;font-size:16px;color:var(--ink)}
+
+.reasons{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.reasons li{
+  background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:11px 13px;font-size:15px;display:flex;gap:9px;align-items:flex-start;
+}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;margin-top:8px;background:var(--muted)}
+.dot.d-high{background:var(--fake)}
+.dot.d-mid{background:#c98a12}
+.dot.d-low{background:#8e87a3}
+
+.tech{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 13px}
+.tech summary{cursor:pointer;padding:9px 0;font-size:15px;font-weight:700;color:var(--muted)}
+.tech ul{margin:0;padding:0 0 10px;list-style:none;display:flex;flex-direction:column;gap:5px;font-size:14px;color:var(--muted)}
+.tech b{color:var(--ink);font-weight:600}
+.tech .sig.is-fired b{color:var(--fake)}
+.tech .sig-sep{margin-top:7px;padding-top:7px;border-top:1px solid var(--line);font-weight:700;color:var(--ink)}
+
+.again{
+  appearance:none;border:0;border-radius:14px;background:var(--purple);color:#fff;
+  font:inherit;font-weight:700;padding:14px;cursor:pointer;
+}
+.again:active{background:#4a247f}
+
+.limits{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 15px;display:flex;flex-direction:column;gap:8px}
+.limits h2{margin:0;font-size:17px;font-weight:800}
+.limits p{margin:0;font-size:15px;color:var(--muted)}
+.limits p b{color:var(--ink);font-weight:700}
+
+.err{background:var(--fake-bg);border:1px solid var(--fake-line);border-radius:14px;padding:14px;font-size:15px}
+
+.trial{margin:0;font-size:14px;color:var(--purple);font-weight:700;text-align:center}
+.trial.is-out{color:var(--fake)}
+.locked{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 15px;display:flex;flex-direction:column;gap:10px;text-align:center}
+.locked h2{margin:0;font-size:19px;font-weight:800}
+.locked p{margin:0;font-size:15px;color:var(--muted)}
+.locked .again{display:block;text-decoration:none;text-align:center}
+.fine{font-size:13px !important;line-height:1.6;color:#8e87a3 !important}
+.buildline{margin:0;text-align:center;font-size:12px;color:#a49dbb}
+.resetline{margin:0;text-align:center}
+.resetbtn{appearance:none;border:0;background:none;font:inherit;font-size:13px;color:#8e87a3;text-decoration:underline;cursor:pointer;padding:10px}
+[hidden]{display:none !important}
+@media (min-width:600px){
+  body{padding-top:34px}
+  h1{font-size:31px}
+  .drop{min-height:200px}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="head">
+    <p class="kicker">فحص إيصالات إنستاباي</p>
+    <h1>افحص الإيصال قبل ما تبعت</h1>
+    <p class="lede">حطّ صورة الإيصال وهقولك: <b>فيك</b> ولا <b>سليم</b> ولا <b>مش متأكد</b> — ومعاها السبب.</p>
+  </header>
+
+  <label class="drop" id="drop" for="fileInput" tabindex="0" role="button" aria-label="اختار صورة الإيصال">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
+    </svg>
+    <span class="drop-title">دوس هنا واختار صورة الإيصال</span>
+    <span class="drop-hint">أو اسحب الصورة وارميها هنا</span>
+    <input id="fileInput" type="file" accept="image/*" hidden>
+  </label>
+
+  <p class="privacy">الصورة بتتحلل جوه المتصفح على تليفونك. مش بتترفع على أي سيرفر، ومش بتتسجل، ومش بتتبعت لأي حد.</p>
+
+  <p class="trial" id="trialLine" aria-live="polite">فاضل لك 3 من 3 فحوصات مجانية</p>
+
+  <section class="locked" id="locked" hidden>
+    <h2>خلصت الـ 3 فحوصات المجانية</h2>
+    <p>عشان تفتح فحوصات تانية، كلّم معاذ على واتساب وهو بيفتحها لك.</p>
+    <a class="again" id="waBtn" href="https://wa.me/201013407671" target="_blank" rel="noopener">كلّم معاذ على واتساب</a>
+    <p class="fine">العدّاد متسجل على الجهاز ده. لو مسحت بيانات الموقع أو فتحت نافذة خاصة، بيرجع من الأول — يعني ده حد للاستخدام العادي، مش حماية.</p>
+  </section>
+
+  <section class="busy" id="busy" hidden aria-live="polite">
+    <span class="spinner" aria-hidden="true"></span>
+    <span>بفحص الصورة…</span>
+  </section>
+
+  <section class="result" id="result" hidden aria-live="polite">
+    <div class="verdict" id="verdictBox">
+      <span class="verdict-word" id="verdictWord"></span>
+      <p class="verdict-line" id="verdictLine"></p>
+    </div>
+    <ul class="reasons" id="reasons"></ul>
+    <details class="tech">
+      <summary>التفاصيل التقنية</summary>
+      <ul id="techList"></ul>
+    </details>
+    <button type="button" class="again" id="againBtn">افحص صورة تانية</button>
+  </section>
+
+  <section class="limits">
+    <h2>الفحص ده بيمسك إيه ومش بيمسك إيه</h2>
+    <p><b>بيمسك:</b> الإيصال المعمول في برنامج تعديل صور، الحتة الملزوقة أو المنسوخة، والسكرين شوت اللي مش طالع من التطبيق.</p>
+    <p><b>مش بيمسك:</b> واحد محترف رسم الإيصال من الأول بإيده. ده مش بيمسك أي فيك، ولا بيقول إن الفلوس وصلت.</p>
+    <p><b>يعني إيه:</b> الفحص ده إشارة إنك تراجع بنفسك. الحكم النهائي دايمًا من التطبيق: افتح إنستاباي وشوف الحركة في الحساب.</p>
+  </section>
+  <p class="resetline" id="resetLine" hidden><button type="button" class="resetbtn" id="resetBtn">صفّر العدّاد (للتجربة)</button></p>
+
+  <p class="buildline">نسخة 4 · 6 ديسمبر 2026 · 4:35 ص</p>
+</main>
+<script>
+/* ------------------------------------------------------------------
+   محرك الفحص — كله شغال جوه المتصفح.
+   الصورة بتتقري في الذاكرة بس: مفيش رفع، مفيش حفظ، مفيش أي طلب شبكة.
+
+   اللي بيمسكه:
+   - أثر برامج تعديل الصور في الميتاداتا (PicsArt, Snapseed, Photoshop, Canva…)
+   - ميتاداتا متشالة أو متغيرة، أو تاريخ إنشاء مش متطابق
+   - حتة ملزوقة: منطقة صغيرة تاريخ الضغط بتاعها مختلف عن باقي الصورة (ELA)
+   - حتت متكررة (نسخ ولزق)
+   - أبعاد مش زي سكرين شوت موبايل، وصورة صغيرة أو مضغوطة زيادة
+   - اختلاف واضح في حدة الخط بين سطر وسطر
+
+   اللي مش بيمسكه: إيصال مرسوم بإيد محترف من الأول.
+   الفحص إشارة مش إثبات. مفيش نسبة ثقة معروضة، لأن الرقم هيدّي إحساس كدب بالدقة.
+   ------------------------------------------------------------------ */
+(function () {
+  'use strict';
+
+  // أسماء برامج التعديل. لو ظهر واحد منها في الميتاداتا، الصورة عدت على برنامج تعديل.
+  var EDITORS = ['picsart','snapseed','photoshop','lightroom','adobe photoshop','canva','figma','pixlr','fotor',
+    'photodirector','inshot','capcut','meitu','facetune','remini','photoroom','picsay','gimp','paint.net',
+    'affinity photo','afterlight','vsco','tezza','pixellab','photo editor','imagem','picsart photo studio',
+    'photopea','snapedit','youcam','airbrush','lensa','prisma'];
+
+  function asciiAt(u8, from, len) {
+    var out = '', end = Math.min(u8.length, from + len);
+    for (var i = from; i < end; i++) { var c = u8[i]; if (c === 0) break; out += String.fromCharCode(c); }
+    return out;
+  }
+
+  function sniffKind(u8) {
+    if (u8.length > 3 && u8[0] === 0xFF && u8[1] === 0xD8) return 'jpeg';
+    if (u8.length > 7 && u8[0] === 0x89 && u8[1] === 0x50 && u8[2] === 0x4E && u8[3] === 0x47) return 'png';
+    if (u8.length > 11 && asciiAt(u8, 0, 4) === 'RIFF' && asciiAt(u8, 8, 4) === 'WEBP') return 'webp';
+    if (u8.length > 11 && asciiAt(u8, 4, 4) === 'ftyp') return 'heic';
+    return 'unknown';
+  }
+
+  function parseTiff(u8, off) {
+    var dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    var le = u8[off] === 0x49;
+    function r16(p) { return dv.getUint16(p, le); }
+    function r32(p) { return dv.getUint32(p, le); }
+    if (off + 8 > u8.length || r16(off + 2) !== 0x002A) return null;
+    var out = {};
+    var SIZES = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 7: 1, 9: 4, 10: 8 };
+    function readIfd(p) {
+      if (p + 2 > u8.length) return 0;
+      var n = r16(p), next = 0;
+      for (var k = 0; k < n; k++) {
+        var e = p + 2 + k * 12;
+        if (e + 12 > u8.length) break;
+        var tag = r16(e), type = r16(e + 2), cnt = r32(e + 4);
+        var size = (SIZES[type] || 1) * cnt;
+        var vp = size <= 4 ? e + 8 : off + r32(e + 8);
+        if (type === 2) out[tag] = asciiAt(u8, vp, Math.min(cnt, 160)).trim();
+        else if (type === 3) out[tag] = r16(vp);
+        else if (type === 4) out[tag] = r32(vp);
+      }
+      return r32(p + 2 + n * 12);
+    }
+    var next = readIfd(off + r32(off + 4));
+    if (next) readIfd(off + next);
+    if (out[0x8769]) readIfd(off + out[0x8769]);
+    return out;
+  }
+
+  function scanJpeg(u8) {
+    var meta = { kind: 'jpeg', hasExif: false, hasXmp: false, hasPhotoshop: false, xmp: '', quant: 0,
+      make: '', model: '', software: '', dt: '', dtOrig: '', orientation: 0 };
+    var i = 2, guard = 0;
+    while (i < u8.length - 3 && guard++ < 4000) {
+      if (u8[i] !== 0xFF) { i++; continue; }
+      var marker = u8[i + 1];
+      if (marker === 0xD8 || marker === 0x01 || (marker >= 0xD0 && marker <= 0xD7)) { i += 2; continue; }
+      if (marker === 0xDA || marker === 0xD9) break;
+      var len = (u8[i + 2] << 8) | u8[i + 3];
+      var start = i + 4, end = Math.min(u8.length, i + 2 + len);
+      if (marker === 0xE1) {
+        if (asciiAt(u8, start, 4) === 'Exif' && u8[start + 4] === 0) {
+          meta.hasExif = true;
+          var t = parseTiff(u8, start + 6);
+          if (t) {
+            meta.make = t[0x010F] || ''; meta.model = t[0x0110] || '';
+            meta.software = t[0x0131] || ''; meta.dt = t[0x0132] || '';
+            meta.dtOrig = t[0x9003] || t[0x9004] || ''; meta.orientation = t[0x0112] || 0;
+          }
+        } else if (asciiAt(u8, start, 29).indexOf('xap/1.0') > -1) {
+          meta.hasXmp = true;
+          meta.xmp += asciiAt(u8, start, Math.min(len, 8000));
+        }
+      } else if (marker === 0xED) {
+        if (asciiAt(u8, start, 13).indexOf('Photoshop') > -1) meta.hasPhotoshop = true;
+      } else if (marker === 0xEE) {
+        if (asciiAt(u8, start, 5) === 'Adobe') meta.hasPhotoshop = true;
+      } else if (marker === 0xDB) {
+        // متوسط جدول التكميم بيدّي فكرة تقريبية عن جودة الضغط
+        var sum = 0, cnt2 = 0;
+        for (var p = start + 1; p < Math.min(end, start + 65); p++) { sum += u8[p]; cnt2++; }
+        meta.quant = cnt2 ? Math.round(sum / cnt2) : 0;
+      }
+      i = i + 2 + len;
+    }
+    return meta;
+  }
+
+  function scanPng(u8) {
+    var dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    var meta = { kind: 'png', hasExif: false, hasXmp: false, texts: [], quant: 0, software: '', make: '', model: '', dt: '', dtOrig: '' };
+    var i = 8;
+    while (i + 8 <= u8.length) {
+      var len = dv.getUint32(i);
+      var type = asciiAt(u8, i + 4, 4);
+      var dstart = i + 8;
+      if (type === 'tEXt' || type === 'iTXt' || type === 'zTXt') meta.texts.push(asciiAt(u8, dstart, Math.min(len, 1200)));
+      else if (type === 'eXIf') {
+        meta.hasExif = true;
+        var t = parseTiff(u8, dstart);
+        if (t) { meta.software = t[0x0131] || ''; meta.make = t[0x010F] || ''; meta.model = t[0x0110] || ''; meta.dtOrig = t[0x9003] || ''; meta.dt = t[0x0132] || ''; }
+      } else if (type === 'IEND') break;
+      i = dstart + len + 4;
+      if (len > u8.length) break;
+    }
+    return meta;
+  }
+
+  function editorHits(meta) {
+    var blob = [meta.software || '', meta.xmp || '', (meta.texts || []).join(' ')].join(' ').toLowerCase();
+    var hits = [];
+    for (var i = 0; i < EDITORS.length; i++) {
+      if (blob.indexOf(EDITORS[i]) > -1) {
+        var name = EDITORS[i].replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+        if (hits.indexOf(name) === -1) hits.push(name);
+      }
+    }
+    return hits;
+  }
+
+  // بصمة الأصل الرقمي (C2PA / JUMBF): مولّدات الصور بالذكاء الاصطناعي بتوقّع مخرجاتها
+  // وبتكتب اسمها جوه الملف. البحث ده على البايتات مباشرة، من غير أي مكتبة ولا شبكة.
+  // غياب البصمة مش دليل على حاجة: صور حقيقية كتير ومزورات يدوية كتير مفيهاش بصمة.
+  function scanC2PA(u8) {
+    var LIMIT = 6 * 1024 * 1024;
+    var end = Math.min(u8.length, LIMIT), s = '';
+    for (var i = 0; i < end; i += 32768) {
+      s += String.fromCharCode.apply(null, u8.subarray(i, Math.min(end, i + 32768)));
+    }
+    var low = s.toLowerCase();
+    function count(needle) {
+      var n = 0, p = low.indexOf(needle);
+      while (p !== -1) { n++; p = low.indexOf(needle, p + needle.length); }
+      return n;
+    }
+    var c2pa = count('c2pa'), jumb = count('jumb');
+    if (!c2pa && !jumb) return { present: false, c2pa: 0, jumb: 0, generator: '', aiGenerated: false };
+
+    var generator = '';
+    // اسم الأداة في CBOR: claim_generator_info ثم مفتاح name بعده نص CBOR
+    var gi = low.indexOf('claim_generator_info');
+    if (gi > -1) {
+      var p0 = -1;
+      for (var q = gi + 21; q < Math.min(u8.length, gi + 101); q++) {
+        if (u8[q] === 0x6e && u8[q + 1] === 0x61 && u8[q + 2] === 0x6d && u8[q + 3] === 0x65) { p0 = q + 4; break; }
+      }
+      if (p0 > -1) {
+        var b0 = u8[p0], st = 0, ln = 0;
+        if (b0 >= 0x60 && b0 <= 0x77) { ln = b0 - 0x60; st = p0 + 1; }
+        else if (b0 === 0x78) { ln = u8[p0 + 1]; st = p0 + 2; }
+        else if (b0 === 0x79) { ln = (u8[p0 + 1] << 8) | u8[p0 + 2]; st = p0 + 3; }
+        if (ln >= 3 && ln <= 200) {
+          var out = '';
+          for (var k2 = st; k2 < Math.min(u8.length, st + ln); k2++) {
+            var cc = u8[k2];
+            if (cc < 32 || cc >= 127) break;
+            out += String.fromCharCode(cc);
+          }
+          generator = out.trim();
+        }
+      }
+    }
+    // أو في JSON: "claim_generator":"..."
+    if (!generator) {
+      var jm = low.indexOf('"claim_generator"');
+      if (jm > -1) {
+        var colon = s.indexOf(':"', jm);
+        if (colon > -1) {
+          var q2 = s.indexOf('"', colon + 2);
+          if (q2 > colon) generator = s.slice(colon + 2, q2).trim();
+        }
+      }
+    }
+    // آخر حل: أسماء معروفة
+    if (!generator) {
+      var KNOWN = [['google c2pa core generator library', 'Google C2PA Core Generator Library'],
+        ['google c2pa', 'Google C2PA'], ['openai media service api', 'OpenAI Media Service API'],
+        ['openai', 'OpenAI'], ['adobe firefly', 'Adobe Firefly'], ['firefly', 'Adobe Firefly'],
+        ['midjourney', 'Midjourney'], ['stability', 'Stability AI'], ['microsoft', 'Microsoft'],
+        ['canva', 'Canva'], ['picsart', 'PicsArt'], ['truepic', 'Truepic'], ['leica', 'Leica'],
+        ['sony', 'Sony'], ['nikon', 'Nikon'], ['canon', 'Canon']];
+      for (var b1 = 0; b1 < KNOWN.length; b1++) {
+        if (low.indexOf(KNOWN[b1][0]) > -1) { generator = KNOWN[b1][1]; break; }
+      }
+    }
+    generator = generator.replace(/\s+/g, ' ').slice(0, 90);
+
+    var aiGenerated = low.indexOf('trainedalgorithmicmedia') > -1 ||
+      low.indexOf('generative ai') > -1 || low.indexOf('ai-generated') > -1 ||
+      low.indexOf('midjourney') > -1 || low.indexOf('stable diffusion') > -1 ||
+      low.indexOf('dall-e') > -1 || low.indexOf('dall\u00b7e') > -1;
+
+    return { present: true, c2pa: c2pa, jumb: jumb, generator: generator, aiGenerated: aiGenerated };
+  }
+
+  function loadImage(url) {
+    return new Promise(function (res, rej) {
+      var im = new Image();
+      im.onload = function () { res(im); };
+      im.onerror = function () { rej(new Error('decode')); };
+      im.src = url;
+    });
+  }
+
+  function makeCanvas(w, h) {
+    var c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    return c;
+  }
+
+  // ELA: نعيد ضغط الصورة ونقارن. الحتة اللي تاريخ ضغطها مختلف بتطلع كمنطقة مش شبه الباقي.
+  async function ela(bitmap) {
+    var MAXS = 1400;
+    var scale = Math.min(1, MAXS / Math.max(bitmap.width, bitmap.height));
+    var W = Math.max(8, Math.round(bitmap.width * scale));
+    var H = Math.max(8, Math.round(bitmap.height * scale));
+    var c = makeCanvas(W, H);
+    var ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(bitmap, 0, 0, W, H);
+    var a = ctx.getImageData(0, 0, W, H).data;
+    var img = await loadImage(c.toDataURL('image/jpeg', 0.92));
+    ctx.clearRect(0, 0, W, H);
+    ctx.drawImage(img, 0, 0, W, H);
+    var b = ctx.getImageData(0, 0, W, H).data;
+
+    var BS = 16, bw = Math.ceil(W / BS), bh = Math.ceil(H / BS);
+    var err = new Float32Array(bw * bh), cnt = new Float32Array(bw * bh);
+    for (var y = 0; y < H; y++) {
+      var by = (y / BS) | 0;
+      for (var x = 0; x < W; x++) {
+        var p = (y * W + x) * 4, bi = by * bw + ((x / BS) | 0);
+        var d = Math.max(Math.abs(a[p] - b[p]), Math.abs(a[p + 1] - b[p + 1]), Math.abs(a[p + 2] - b[p + 2]));
+        err[bi] += d; cnt[bi]++;
+      }
+    }
+    for (var k = 0; k < err.length; k++) err[k] = cnt[k] ? err[k] / cnt[k] : 0;
+
+    var sorted = Array.prototype.slice.call(err).sort(function (m, n) { return m - n; });
+    function pct(q) { return sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))] || 0; }
+    var p50 = pct(0.5), p75 = pct(0.75), p90 = pct(0.9), p99 = pct(0.99);
+
+    // عتبة "سخونة": أعلى بكتير من الغالبية. النص العادي بيعمل بقع صغيرة، فبنشترط كتلة كبيرة ومتراصة.
+    var thr = Math.max(p90 * 2.4, 14);
+    var hot = new Uint8Array(bw * bh);
+    for (var q = 0; q < err.length; q++) if (err[q] >= thr) hot[q] = 1;
+
+    var seen = new Uint8Array(bw * bh), clusters = [];
+    for (var s = 0; s < hot.length; s++) {
+      if (!hot[s] || seen[s]) continue;
+      var stack = [s], cells = 0, minx = 1e9, maxx = -1, miny = 1e9, maxy = -1;
+      seen[s] = 1;
+      while (stack.length) {
+        var cur = stack.pop(), cx = cur % bw, cy = (cur / bw) | 0;
+        cells++;
+        if (cx < minx) minx = cx; if (cx > maxx) maxx = cx;
+        if (cy < miny) miny = cy; if (cy > maxy) maxy = cy;
+        var nb = [cur - 1, cur + 1, cur - bw, cur + bw];
+        for (var n = 0; n < 4; n++) {
+          var t2 = nb[n];
+          if (t2 < 0 || t2 >= hot.length) continue;
+          if (n < 2 && Math.abs((t2 % bw) - cx) !== 1) continue;
+          if (hot[t2] && !seen[t2]) { seen[t2] = 1; stack.push(t2); }
+        }
+      }
+      var bwid = maxx - minx + 1, bhei = maxy - miny + 1;
+      clusters.push({ cells: cells, w: bwid * BS, h: bhei * BS, fill: cells / (bwid * bhei), x: minx * BS, y: miny * BS });
+    }
+    clusters.sort(function (m, n) { return n.cells - m.cells; });
+    return { W: W, H: H, BS: BS, p50: p50, p75: p75, p90: p90, p99: p99, thr: thr, clusters: clusters.slice(0, 6) };
+  }
+
+  // بقع متكررة: بلكونة 8×8 متطابقة في مكانين بعيدين = نسخ ولزق. بنستثني الخلفيات السادة.
+  function duplicates(bitmap) {
+    var MAXS = 900;
+    var scale = Math.min(1, MAXS / Math.max(bitmap.width, bitmap.height));
+    var W = Math.max(16, Math.round(bitmap.width * scale)), H = Math.max(16, Math.round(bitmap.height * scale));
+    var c = makeCanvas(W, H), ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(bitmap, 0, 0, W, H);
+    var d = ctx.getImageData(0, 0, W, H).data;
+    var g = new Float32Array(W * H);
+    for (var i = 0, j = 0; i < d.length; i += 4, j++) g[j] = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+    var BS = 8, bw = (W / BS) | 0, bh = (H / BS) | 0;
+    var map = Object.create(null), matched = 0, pairs = [];
+    for (var by = 0; by < bh; by++) {
+      for (var bx = 0; bx < bw; bx++) {
+        var sum = 0, sum2 = 0, vals = new Float32Array(64), vi = 0;
+        for (var yy = 0; yy < BS; yy++) {
+          for (var xx = 0; xx < BS; xx++) {
+            var v = g[(by * BS + yy) * W + (bx * BS + xx)];
+            vals[vi++] = v; sum += v; sum2 += v * v;
+          }
+        }
+        var mean = sum / 64, varr = sum2 / 64 - mean * mean;
+        if (varr < 42) continue; // خلفية سادة أو قريبة منها
+        var h = 2166136261;
+        for (var z = 0; z < 64; z++) { h ^= (vals[z] | 0); h = (h * 16777619) >>> 0; }
+        var key = h + '';
+        (map[key] || (map[key] = [])).push([bx, by]);
+      }
+    }
+    for (var k in map) {
+      var arr = map[k];
+      if (arr.length < 2) continue;
+      for (var p = 0; p < arr.length; p++) {
+        for (var q2 = p + 1; q2 < arr.length; q2++) {
+          var dx = Math.abs(arr[p][0] - arr[q2][0]), dy = Math.abs(arr[p][1] - arr[q2][1]);
+          if (Math.max(dx, dy) >= 8) { // ≥ 64 بكسل بعيد
+            matched++;
+            if (pairs.length < 4) pairs.push({ x1: arr[p][0] * BS, y1: arr[p][1] * BS, x2: arr[q2][0] * BS, y2: arr[q2][1] * BS });
+          }
+        }
+      }
+    }
+    return { matched: matched, blocks: bw * bh, pairs: pairs };
+  }
+
+  // حدة الخط: بنقارن قوة الحدود بين سطور النص. السطر الملزوق بيبان أنعم أو أحدّ من جيرانه.
+  function textBands(bitmap) {
+    var MAXS = 900;
+    var scale = Math.min(1, MAXS / Math.max(bitmap.width, bitmap.height));
+    var W = Math.max(16, Math.round(bitmap.width * scale)), H = Math.max(16, Math.round(bitmap.height * scale));
+    var c = makeCanvas(W, H), ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(bitmap, 0, 0, W, H);
+    var d = ctx.getImageData(0, 0, W, H).data;
+    var g = new Float32Array(W * H);
+    for (var i = 0, j = 0; i < d.length; i += 4, j++) g[j] = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+    var rows = new Float32Array(H), maxRow = 0;
+    for (var y = 1; y < H - 1; y++) {
+      var s = 0;
+      for (var x = 1; x < W - 1; x++) {
+        var o = y * W + x;
+        s += Math.abs(g[o + 1] - g[o - 1]) + Math.abs(g[o + W] - g[o - W]);
+      }
+      rows[y] = s / W; if (rows[y] > maxRow) maxRow = rows[y];
+    }
+    if (!maxRow) return { bands: [], ratio: 1 };
+    // العتبة بنسبة مئوية مش نسبة من أعلى سطر، عشان السطر الكبير (المبلغ) ميبقاش هو الوحيد اللي بيتقاس
+    var rowSorted = Array.prototype.slice.call(rows).sort(function (m, n) { return m - n; });
+    var cut = Math.max(0.6, rowSorted[Math.floor(H * 0.85)] || 0);
+    var bands = [], cur = null;
+    for (var yy2 = 0; yy2 < H; yy2++) {
+      if (rows[yy2] >= cut) { if (!cur) cur = { a: yy2, b: yy2, s: rows[yy2], n: 1 }; else { cur.b = yy2; cur.s += rows[yy2]; cur.n++; } }
+      else if (cur && yy2 - cur.b > 5) { bands.push(cur); cur = null; }
+    }
+    if (cur) bands.push(cur);
+    bands = bands.filter(function (b) { return b.n >= 6; }).map(function (b) { return { top: b.a, h: b.b - b.a + 1, strength: b.s / b.n }; });
+    if (bands.length < 4) return { bands: bands, ratio: 1 };
+    var st = bands.map(function (b) { return b.strength; }).sort(function (m, n) { return m - n; });
+    var med = st[Math.floor(st.length / 2)] || 1;
+    var worst = 1;
+    for (var k = 0; k < bands.length; k++) {
+      var r = bands[k].strength / med;
+      var dev = r > 1 ? r : 1 / Math.max(r, 0.001);
+      if (dev > worst) worst = dev;
+    }
+    return { bands: bands, ratio: worst, median: med };
+  }
+
+  function screenPlausible(w, h) {
+    var long = Math.max(w, h), short = Math.min(w, h);
+    var ar = long / short;
+    // سكرين شوت موبايل: نسبة الطول للعرض بين 1.3 و2.6 وعرض معقول. الأبعاد الغريبة بس هي اللي بتوقف الحكم.
+    // سكرين شوت موبايل دايمًا طولي (الطول أكبر من العرض) ونسبته بين 1.3 و2.6.
+    var aspectOk = h >= w && ar >= 1.3 && ar <= 2.6, shortOk = short >= 480;
+    return { ar: ar, aspectOk: aspectOk, shortOk: shortOk, ok: aspectOk && shortOk };
+  }
+
+  async function analyzeFile(file) {
+    var reasons = [], tech = [], signals = [];
+    var u8 = new Uint8Array(await file.arrayBuffer());
+    var kind = sniffKind(u8);
+    var meta = kind === 'jpeg' ? scanJpeg(u8) : kind === 'png' ? scanPng(u8) : { kind: kind };
+
+    var bitmap;
+    try { bitmap = await createImageBitmap(file); }
+    catch (e) {
+      try { bitmap = await loadImage(URL.createObjectURL(file)); }
+      catch (e2) { return { verdict: 'error', reasons: [], tech: [], signals: [] }; }
+    }
+    var W = bitmap.width || bitmap.naturalWidth, H = bitmap.height || bitmap.naturalHeight;
+
+    // كل إشارة بتتسجل بقيمتها، عشان اللي بيستخدم الأداة يشوف بالظبط إيه اللي حرّك الحكم
+    function sig(label, value, fired) { signals.push({ label: label, value: value, fired: !!fired }); }
+
+    // 1) بصمة الأصل الرقمي C2PA
+    var c2 = scanC2PA(u8);
+    var camSign = /sony|nikon|canon|leica|fujifilm|panasonic|truepic/i.test(c2.generator || '');
+    if (c2.present) {
+      var tool = c2.generator ? ' الأداة: ' + c2.generator + '.' : '';
+      if (camSign) {
+        reasons.push({ sev: 'mid', text: 'الصورة فيها بصمة أصل رقمي (C2PA) من كاميرا، يعني دي صورة كاميرا مش سكرين شوت.' + tool });
+      } else if (c2.aiGenerated) {
+        reasons.push({ sev: 'high', text: 'الصورة دي متولدة أو متعدلة بالذكاء الاصطناعي — البصمة بتاعة الأداة موجودة جوه الملف.' + tool });
+      } else {
+        reasons.push({ sev: 'high', text: 'الصورة دي عدّت على أداة بتحط بصمة أصل رقمي (C2PA) جوه الملف.' + tool });
+      }
+    }
+    sig('بصمة C2PA', c2.present ? (c2.c2pa + ' علامة' + (c2.generator ? ' — ' + c2.generator : '')) : 'مفيش', c2.present && !camSign);
+
+    // 2) برنامج تعديل في الميتاداتا
+    var hits = editorHits(meta);
+    var editorName = (meta.software || '').trim() || hits.join('، ');
+    if (hits.length) reasons.push({ sev: 'high', text: 'الصورة عدت على برنامج تعديل صور: ' + editorName + '.' });
+    sig('برنامج تعديل في الميتاداتا', hits.length ? editorName : 'مفيش', hits.length > 0);
+
+    // 3) أثر فوتوشوب
+    if (meta.hasPhotoshop) reasons.push({ sev: 'high', text: 'فيها أثر فوتوشوب في بيانات الصورة.' });
+    sig('أثر فوتوشوب', meta.hasPhotoshop ? 'موجود' : 'مفيش', meta.hasPhotoshop);
+
+    // 4) تاريخ الإنشاء مقابل تاريخ التعديل
+    var dateBad = !!(meta.dt && meta.dtOrig &&
+      meta.dt.replace(/\D/g, '').slice(0, 12) !== meta.dtOrig.replace(/\D/g, '').slice(0, 12));
+    if (dateBad) reasons.push({ sev: 'high', text: 'تاريخ الإنشاء وتاريخ آخر تعديل في الميتاداتا مش متطابقين.' });
+    sig('تاريخ الإنشاء مقابل التعديل', dateBad ? 'مختلفين' : ((meta.dtOrig || meta.dt) ? 'متطابقين' : 'مفيش تاريخ في الملف'), dateBad);
+
+    // 5) الأبعاد
+    var shape = screenPlausible(W, H);
+    if (!shape.aspectOk) reasons.push({ sev: 'mid', text: 'أبعاد الصورة (' + W + '×' + H + ') مش أبعاد سكرين شوت موبايل، فمش ينفع نحكم عليها.' });
+    sig('الأبعاد', W + '×' + H + ' (نسبة ' + shape.ar.toFixed(2) + ')', !shape.aspectOk);
+
+    // 6) أصغر ضلع
+    var tooSmall = !shape.shortOk;
+    if (tooSmall) reasons.push({ sev: 'mid', text: 'الصورة صغيرة (' + W + '×' + H + ')، التفاصيل مش كفاية للحكم.' });
+    sig('أصغر ضلع', Math.min(W, H) + ' بكسل', tooSmall);
+
+    // 7) كاميرا في الميتاداتا (مش سكرين شوت)
+    var cam = (meta.make + ' ' + meta.model).trim();
+    var camIsEditor = hits.some(function (h) { return cam.toLowerCase().indexOf(h.toLowerCase()) > -1; });
+    var camFired = kind === 'jpeg' && !!cam && !camIsEditor;
+    if (camFired) reasons.push({ sev: 'mid', text: 'دي صورة متصورة بكاميرا (' + cam + ') مش سكرين شوت، والفحص ده بيحكم على سكرين شوت بس.' });
+    sig('كاميرا في الميتاداتا', cam || 'مفيش', camFired);
+
+    // 8) الضغط — معلومة بس، مش سبب للحكم
+    if (kind === 'jpeg' && meta.quant > 40) {
+      reasons.push({ sev: 'low', text: 'الصورة مضغوطة (غالبًا عدّت على واتساب) — الحكم مبني على الشكل مش على الضغط.' });
+    }
+    sig('قوة الضغط', meta.quant ? ('متوسط جدول ' + meta.quant + ' — معلومة بس') : 'مش مقروءة', false);
+
+    // 9) فرق تاريخ الضغط بين المناطق
+    var E = await ela(bitmap);
+    var big = null;
+    for (var ci = 0; ci < E.clusters.length; ci++) {
+      var cl = E.clusters[ci];
+      if (cl.cells >= 14 && cl.fill >= 0.55 && Math.min(cl.w, cl.h) >= 32) { big = cl; break; }
+    }
+    if (big) {
+      reasons.push({ sev: 'high', text: 'فيه مستطيل ملزوق: منطقة حوالي ' + big.w + '×' + big.h + ' بكسل تاريخ الضغط بتاعها مختلف عن باقي الصورة.' });
+    } else if (E.p90 > 0 && E.p99 / Math.max(E.p90, 0.01) > 4.5 && E.clusters.length && E.clusters[0].cells >= 8) {
+      reasons.push({ sev: 'low', text: 'فيها مناطق صغيرة الضغط فيها مختلف عن الباقي (مش أكيد إنها تعديل).' });
+    }
+    sig('فرق الضغط بين المناطق', 'أعلى 1% = ' + E.p99.toFixed(1) + (big ? '، مستطيل ' + big.w + '×' + big.h : '، مفيش مستطيل'), !!big);
+
+    // 10) بلكات متطابقة: قياس تشخيصي بس. الضغط العادي بيخلق بلكات متطابقة، فمش إشارة على حاجة.
+    var D = duplicates(bitmap);
+    sig('أزواج بلكات متطابقة', D.matched + ' زوج على ' + D.blocks + ' بلكة — مش مؤشر لوحده', false);
+
+    // 11) اختلاف حدة السطور
+    var T = textBands(bitmap);
+    var textFired = T.bands.length >= 4 && T.ratio >= 3.2;
+    if (textFired) reasons.push({ sev: 'low', text: 'حدة الخط مختلفة بشكل واضح بين سطر وسطر (' + T.ratio.toFixed(1) + '×)، وده ممكن يحصل مع سطر ملزوق.' });
+    sig('اختلاف حدة السطور', T.ratio.toFixed(1) + '× على ' + T.bands.length + ' سطر', textFired);
+
+    tech.push('النوع: ' + (kind === 'jpeg' ? 'JPEG' : kind === 'png' ? 'PNG' : kind.toUpperCase()));
+    tech.push('المقاس: ' + W + '×' + H);
+    tech.push('ميتاداتا: ' + (meta.hasExif ? 'موجودة' : 'مش موجودة') + (meta.hasXmp ? ' + XMP' : ''));
+
+    var high = reasons.filter(function (r) { return r.sev === 'high'; }).length;
+    var mid = reasons.filter(function (r) { return r.sev === 'mid'; }).length;
+    // فيك: فيه دليل تعديل. مش متأكد: الصورة نفسها مش قابلة للحكم. سليم: مفيش دليل تعديل.
+    var verdict = high > 0 ? 'fake' : (mid > 0 ? 'unsure' : 'clean');
+
+    return { verdict: verdict, reasons: reasons, tech: tech, signals: signals, width: W, height: H, kind: kind };
+  }
+
+  window.__analyzeFile = analyzeFile;
+})();
+
+</script>
+<script>
+(function () {
+  'use strict';
+  var drop = document.getElementById('drop');
+  var input = document.getElementById('fileInput');
+  var busy = document.getElementById('busy');
+  var result = document.getElementById('result');
+  var vBox = document.getElementById('verdictBox');
+  var vWord = document.getElementById('verdictWord');
+  var vLine = document.getElementById('verdictLine');
+  var reasonsEl = document.getElementById('reasons');
+  var techEl = document.getElementById('techList');
+  var again = document.getElementById('againBtn');
+  var trialLine = document.getElementById('trialLine');
+  var lockedEl = document.getElementById('locked');
+
+  // إعدادات النسختين — ده المكان الوحيد اللي بيتغير بين نسخة التجربة ونسخة البياع:
+  // نسخة التجربة (لمعاذ): 10 فحوصات + زر تصفير. نسخة البياع: 3 فحوصات، من غير تصفير.
+  var CONFIG = { LIMIT: 3, SHOW_RESET: false };
+
+  // حد الاستخدام متسجل على الجهاز. ده حد للاستخدام العادي مش حماية:
+  // مسح بيانات الموقع أو نافذة خاصة بيرجّعوا العداد من الأول، ولو التخزين مقفول بنستعمل الذاكرة بس.
+  var LIMIT = CONFIG.LIMIT;
+  var KEY = 'momento_instapay_checks_v1';
+  var memUsed = null;
+
+  function readUsed() {
+    try {
+      var v = localStorage.getItem(KEY);
+      return v ? Math.max(0, parseInt(v, 10) || 0) : 0;
+    } catch (e) { return memUsed || 0; }
+  }
+  function writeUsed(n) {
+    try { localStorage.setItem(KEY, String(n)); } catch (e) { memUsed = n; }
+  }
+  function renderTrial() {
+    var used = readUsed(), left = Math.max(0, LIMIT - used);
+    if (left > 0) {
+      trialLine.textContent = 'فاضل لك ' + left + ' من ' + LIMIT + ' فحوصات مجانية';
+      trialLine.classList.remove('is-out');
+      lockedEl.hidden = true;
+      drop.hidden = false;
+      again.hidden = false;
+    } else {
+      trialLine.textContent = 'خلصت الـ ' + LIMIT + ' فحوصات المجانية';
+      trialLine.classList.add('is-out');
+      lockedEl.hidden = false;
+      drop.hidden = true;
+      again.hidden = true;
+    }
+  }
+
+  // الكلام اللي هيظهر للمستخدم بالحرف
+  var COPY = {
+    fake: { cls: 'v-fake', word: 'فيك',
+      line: 'الإيصال ده فيه علامات تعديل. متبعتش الطلب قبل ما تتأكد إن الفلوس وصلت في حسابك.' },
+    clean: { cls: 'v-clean', word: 'سليم',
+      line: 'مفيش علامات تعديل واضحة في الصورة. ده مش إثبات إن الفلوس وصلت — افتح إنستاباي وشوف الحركة بنفسك.' },
+    unsure: { cls: 'v-unsure', word: 'مش متأكد',
+      line: 'مش قادر أحكم من الصورة دي. اطلب سكرين شوت تاني واضح، أو شوف الحساب بنفسك.' }
+  };
+
+  function li(sev, text) {
+    var el = document.createElement('li');
+    var dot = document.createElement('span');
+    dot.className = 'dot d-' + sev;
+    dot.setAttribute('aria-hidden', 'true');
+    var span = document.createElement('span');
+    span.textContent = text;
+    el.appendChild(dot); el.appendChild(span);
+    return el;
+  }
+
+  function render(report) {
+    busy.hidden = true;
+    result.hidden = false;
+    if (readUsed() < LIMIT) drop.hidden = true;
+    reasonsEl.textContent = '';
+    techEl.textContent = '';
+
+    if (report.verdict === 'error') {
+      vBox.className = 'verdict v-unsure';
+      vWord.textContent = 'مش عارف أقرا الصورة';
+      vLine.textContent = 'الملف ده مش صورة أو الصورة بايظة. جرّب سكرين شوت تاني.';
+      return;
+    }
+
+    var c = COPY[report.verdict] || COPY.unsure;
+    vBox.className = 'verdict ' + c.cls;
+    vWord.textContent = c.word;
+    vLine.textContent = c.line;
+
+    var shown = report.reasons.filter(function (r) { return r.sev !== 'low'; });
+    if (report.verdict === 'fake') {
+      // في حالة الفيك بنعرض كل حاجة، حتى الإشارات الضعيفة، لأنها بتدعم الحكم
+      shown = report.reasons;
+    }
+    if (!shown.length && report.verdict === 'clean') {
+      shown = [{ sev: 'low', text: 'مفيش أثر لبرامج تعديل، والأبعاد زي سكرين شوت موبايل، ومفيش حتت ملزوقة باينة.' }];
+    }
+    shown.forEach(function (r) { reasonsEl.appendChild(li(r.sev, r.text)); });
+
+    var sigs = report.signals || [];
+    if (sigs.length) {
+      sigs.forEach(function (sg) {
+        var el = document.createElement('li');
+        el.className = 'sig' + (sg.fired ? ' is-fired' : '');
+        var b = document.createElement('b');
+        b.textContent = (sg.fired ? '⚠ ' : '· ') + sg.label + ': ';
+        el.appendChild(b);
+        el.appendChild(document.createTextNode(sg.value));
+        techEl.appendChild(el);
+      });
+      var sep = document.createElement('li');
+      sep.className = 'sig-sep';
+      sep.textContent = 'بيانات الملف';
+      techEl.appendChild(sep);
+    }
+
+    (report.tech || []).forEach(function (t) {
+      var el = document.createElement('li');
+      var i = t.indexOf(': ');
+      if (i > -1) {
+        var b = document.createElement('b');
+        b.textContent = t.slice(0, i + 2);
+        el.appendChild(b);
+        el.appendChild(document.createTextNode(t.slice(i + 2)));
+      } else { el.textContent = t; }
+      techEl.appendChild(el);
+    });
+
+    result.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  async function handle(file) {
+    if (!file) return;
+    if (readUsed() >= LIMIT) { renderTrial(); return; }
+    if (!/^image\//.test(file.type || '') && !/\.(png|jpe?g|webp|heic)$/i.test(file.name || '')) {
+      busy.hidden = true; result.hidden = false;
+      vBox.className = 'verdict v-unsure';
+      vWord.textContent = 'مش صورة';
+      vLine.textContent = 'الملف اللي اخترته مش صورة. اختار سكرين شوت الإيصال.';
+      return;
+    }
+    result.hidden = true;
+    busy.hidden = false;
+    try {
+      var report = await window.__analyzeFile(file);
+      render(report);
+      if (report && report.verdict !== 'error') { writeUsed(readUsed() + 1); renderTrial(); }
+    } catch (e) {
+      render({ verdict: 'error', reasons: [], tech: [] });
+    }
+  }
+
+  input.addEventListener('change', function () { handle(input.files && input.files[0]); });
+  drop.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); }
+  });
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('is-over'); });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('is-over'); });
+  });
+  drop.addEventListener('drop', function (e) {
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    handle(f);
+  });
+  again.addEventListener('click', function () {
+    input.value = '';
+    result.hidden = true;
+    drop.hidden = false;
+    drop.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  });
+
+  if (CONFIG.SHOW_RESET) {
+    var resetLine = document.getElementById('resetLine');
+    var resetBtn = document.getElementById('resetBtn');
+    if (resetLine && resetBtn) {
+      resetLine.hidden = false;
+      resetBtn.addEventListener('click', function () {
+        writeUsed(0);
+        input.value = '';
+        result.hidden = true;
+        drop.hidden = false;
+        renderTrial();
+      });
+    }
+  }
+
+  window.__showReport = render;
+  window.__handleFile = handle;
+  window.__trial = { used: readUsed, limit: LIMIT };
+  renderTrial();
+})();
+
+</script>
+</body>
+</html>
